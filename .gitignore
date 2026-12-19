@@ -41,3 +41,9 @@ bun-error.*
 .ideavo/project
 
 *.log
+
+# android
+.gradle/
+build/
+local.properties
+.cxx/

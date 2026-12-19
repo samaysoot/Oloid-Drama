@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,23 +45,17 @@ fun SearchScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding(),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 8.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = "Search",
-                style = MaterialTheme.typography.titleLarge,
-                color = BrandOnBackground,
-            )
             Box(
                 modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 16.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .clickable { onBack() }
                     .background(BrandPrimaryContainer)
@@ -72,6 +67,12 @@ fun SearchScreen(
                     color = BrandPrimary,
                 )
             }
+            Text(
+                text = "Search",
+                style = MaterialTheme.typography.titleLarge,
+                color = BrandOnBackground,
+                modifier = Modifier.padding(start = 16.dp),
+            )
         }
 
         OutlinedTextField(
