@@ -43,6 +43,9 @@ fun ShortDramaBottomBar(
     currentRoute: String?,
     onTabSelected: (BottomTab) -> Unit,
     modifier: Modifier = Modifier,
+    activeContainerColor: Color = BrandPrimaryContainer,
+    activeContentColor: Color = BrandPrimary,
+    activeLabelColor: Color = BrandPrimary,
 ) {
     Row(
         modifier = modifier
@@ -55,15 +58,15 @@ fun ShortDramaBottomBar(
         BottomTab.entries.forEach { tab ->
             val selected = currentRoute == tab.route
             val containerColor by animateColorAsState(
-                targetValue = if (selected) BrandPrimaryContainer else Color.Transparent,
+                targetValue = if (selected) activeContainerColor else Color.Transparent,
                 label = "tabContainer",
             )
             val contentColor by animateColorAsState(
-                targetValue = if (selected) BrandPrimary else BrandOnBackground,
+                targetValue = if (selected) activeContentColor else BrandOnBackground,
                 label = "tabContent",
             )
             val labelColor by animateColorAsState(
-                targetValue = if (selected) BrandPrimary else BrandInactiveLabel,
+                targetValue = if (selected) activeLabelColor else BrandInactiveLabel,
                 label = "tabLabel",
             )
             Column(

@@ -16,3 +16,8 @@ val BrandSurfaceVariant = Color(0xFFF7E7D8)
 val BrandOnSurfaceVariant = Color(0xFF6B544A)
 val BrandLogoRed = Color(0xFFE53935)
 val BrandInactiveLabel = Color(0xFF6B625C)
+
+val SearchSurfaceColor = Color(0xFFF1F5EE)
+val SearchSurfaceTopColor = Color(0xFFE4EFDF)
+val SearchActivePill = Color(0xFFDCE9DA)
+val SearchActiveLabel = Color(0xFF2E6B45)

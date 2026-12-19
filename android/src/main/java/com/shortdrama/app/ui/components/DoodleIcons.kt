@@ -23,6 +23,8 @@ enum class DoodleIcon {
     Downloads,
     You,
     Search,
+    Mic,
+    Back,
 }
 
 private fun DoodleIcon.rotation(): Float = when (this) {
@@ -31,6 +33,8 @@ private fun DoodleIcon.rotation(): Float = when (this) {
     DoodleIcon.Downloads -> -3f
     DoodleIcon.You -> 5f
     DoodleIcon.Search -> 4f
+    DoodleIcon.Mic -> -4f
+    DoodleIcon.Back -> 3f
 }
 
 private fun DrawScope.stroke(
@@ -169,6 +173,47 @@ private fun DrawScope.searchIcon(color: Color, width: Dp) {
     stroke(handle, color, width)
 }
 
+private fun DrawScope.micIcon(color: Color, width: Dp) {
+    val capsule = Path().apply {
+        moveTo(9.2f, 10.2f)
+        lineTo(9.2f, 6.6f)
+        cubicTo(9.2f, 5.0f, 10.4f, 4.0f, 12.0f, 4.0f)
+        cubicTo(13.6f, 4.0f, 14.8f, 5.0f, 14.8f, 6.6f)
+        lineTo(14.8f, 10.2f)
+        cubicTo(14.8f, 11.7f, 13.6f, 12.8f, 12.0f, 12.8f)
+        cubicTo(10.4f, 12.8f, 9.2f, 11.7f, 9.2f, 10.2f)
+        close()
+    }
+    val cradle = Path().apply {
+        moveTo(6.6f, 11.4f)
+        quadraticTo(6.8f, 17.2f, 12.0f, 17.2f)
+        quadraticTo(17.2f, 17.2f, 17.4f, 11.4f)
+    }
+    val stand = Path().apply {
+        moveTo(12.0f, 17.2f)
+        lineTo(12.0f, 20.2f)
+        moveTo(8.8f, 20.2f)
+        lineTo(15.2f, 20.2f)
+    }
+    stroke(capsule, color, width)
+    stroke(cradle, color, width)
+    stroke(stand, color, width)
+}
+
+private fun DrawScope.backIcon(color: Color, width: Dp) {
+    val arrow = Path().apply {
+        moveTo(19.2f, 12.0f)
+        lineTo(5.0f, 12.2f)
+    }
+    val head = Path().apply {
+        moveTo(10.4f, 7.0f)
+        lineTo(4.8f, 12.1f)
+        lineTo(10.6f, 17.2f)
+    }
+    stroke(arrow, color, width)
+    stroke(head, color, width)
+}
+
 @Composable
 fun DoodleIconImage(
     icon: DoodleIcon,
@@ -187,6 +232,8 @@ fun DoodleIconImage(
                     DoodleIcon.Downloads -> downloadsIcon(tint, strokeWidth)
                     DoodleIcon.You -> youIcon(tint, strokeWidth)
                     DoodleIcon.Search -> searchIcon(tint, strokeWidth)
+                    DoodleIcon.Mic -> micIcon(tint, strokeWidth)
+                    DoodleIcon.Back -> backIcon(tint, strokeWidth)
                 }
             }
         }
