@@ -86,16 +86,6 @@ fun ClipsScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun DownloadsScreen(modifier: Modifier = Modifier) {
-    PlaceholderScreen(
-        title = "Downloads",
-        message = "Offline episodes you save will show up here.",
-        iconRes = R.drawable.ic_downloads,
-        modifier = modifier,
-    )
-}
-
-@Composable
 fun YouScreen(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
