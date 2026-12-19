@@ -1,0 +1,102 @@
+package com.shortdrama.app.ui.components
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.shortdrama.app.ui.theme.BrandInactiveLabel
+import com.shortdrama.app.ui.theme.BrandOnBackground
+import com.shortdrama.app.ui.theme.BrandPrimary
+import com.shortdrama.app.ui.theme.BrandPrimaryContainer
+
+enum class BottomTab(
+    val route: String,
+    val label: String,
+    val icon: DoodleIcon,
+) {
+    Home("home", "Home", DoodleIcon.Home),
+    Clips("clips", "Clips", DoodleIcon.Clips),
+    Downloads("downloads", "Downloads", DoodleIcon.Downloads),
+    You("you", "You", DoodleIcon.You),
+}
+
+@Composable
+fun ShortDramaBottomBar(
+    currentRoute: String?,
+    onTabSelected: (BottomTab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BottomTab.entries.forEach { tab ->
+            val selected = currentRoute == tab.route
+            val containerColor by animateColorAsState(
+                targetValue = if (selected) BrandPrimaryContainer else Color.Transparent,
+                label = "tabContainer",
+            )
+            val contentColor by animateColorAsState(
+                targetValue = if (selected) BrandPrimary else BrandOnBackground,
+                label = "tabContent",
+            )
+            val labelColor by animateColorAsState(
+                targetValue = if (selected) BrandPrimary else BrandInactiveLabel,
+                label = "tabLabel",
+            )
+            Column(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(18.dp))
+                    .clickable(role = Role.Tab) { onTabSelected(tab) }
+                    .padding(vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 46.dp, height = 32.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(containerColor),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    DoodleIconImage(
+                        icon = tab.icon,
+                        tint = contentColor,
+                        size = 24.dp,
+                    )
+                }
+                Text(
+                    text = tab.label,
+                    style = if (selected) {
+                        MaterialTheme.typography.labelLarge
+                    } else {
+                        MaterialTheme.typography.labelMedium
+                    },
+                    color = labelColor,
+                )
+            }
+        }
+    }
+}
