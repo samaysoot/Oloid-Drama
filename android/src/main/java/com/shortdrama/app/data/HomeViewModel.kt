@@ -2,33 +2,26 @@ package com.shortdrama.app.data
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-data class HomeUiState(
-    val isLoading: Boolean = true,
-    val dramas: List<Drama> = emptyList(),
-    val errorMessage: String? = null,
-)
+sealed interface HomeUiState {
+    data object Loading : HomeUiState
+
+    data class Success(val dramas: List<Drama>) : HomeUiState
+}
 
 class HomeViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow(HomeUiState())
+    private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            runCatching {
-                DramaRepository.dramas
-            }.onSuccess { dramas ->
-                _uiState.value = HomeUiState(isLoading = false, dramas = dramas)
-            }.onFailure { error ->
-                _uiState.value = HomeUiState(
-                    isLoading = false,
-                    errorMessage = error.message ?: "Something went wrong",
-                )
-            }
+            delay(2000)
+            _uiState.value = HomeUiState.Success(DramaRepository.dramas)
         }
     }
 }

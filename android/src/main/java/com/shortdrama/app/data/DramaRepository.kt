@@ -3,11 +3,8 @@ package com.shortdrama.app.data
 data class Drama(
     val id: String,
     val title: String,
-    val genre: String,
-    val episodes: Int,
-    val rating: String,
-    val coverUrl: String,
-    val accentColor: Long,
+    val description: String,
+    val thumbnailUrl: String? = null,
 )
 
 data class Clip(
@@ -26,29 +23,38 @@ data class DownloadItem(
 )
 
 object DramaRepository {
-    private val covers = listOf(
-        "https://images.pexels.com/photos/7991378/pexels-photo-7991378.jpeg?auto=compress&cs=tinysrgb&w=800",
-        "https://images.pexels.com/photos/7130475/pexels-photo-7130475.jpeg?auto=compress&cs=tinysrgb&w=800",
-        "https://images.pexels.com/photos/7233777/pexels-photo-7233777.jpeg?auto=compress&cs=tinysrgb&w=800",
-        "https://images.pexels.com/photos/7991579/pexels-photo-7991579.jpeg?auto=compress&cs=tinysrgb&w=800",
-    )
-
     val dramas: List<Drama> = listOf(
-        Drama("d1", "Late Night Confession", "Romance", 24, "9.2", covers[0], 0xFF8B4A2B),
-        Drama("d2", "Office Contract", "Drama", 18, "8.7", covers[1], 0xFFA63D2F),
-        Drama("d3", "Neon Alley Hearts", "Thriller", 32, "9.5", covers[2], 0xFF2B1A12),
-        Drama("d4", "Second Chance Cafe", "Slice of life", 12, "8.9", covers[3], 0xFFE53935),
+        Drama(
+            id = "gumnaam-arabpati",
+            title = "Gumnaam Arabpati",
+            description = "Yeh kahani hai Rudra Shekhawat ki, ek powerful...",
+        ),
+        Drama(
+            id = "kismat-hack",
+            title = "Kismat Hack",
+            description = "The female lead of a tragedy novel is...",
+        ),
+        Drama(
+            id = "mujhse-shaadi-karne-wala-kaun-tha",
+            title = "Mujhse Shaadi Karne Wala Kaun Tha?",
+            description = "Mujhse Shaadi Karne Wala Kaun Tha? ek kahani...",
+        ),
+        Drama(
+            id = "3000-crore-ka-hack",
+            title = "₹3000 Crore Ka Hack",
+            description = "₹3000 Crore Ka Hack ek kahani hai Anirudh ki, ek...",
+        ),
     )
 
     val clips: List<Clip> = listOf(
-        Clip("c1", "The Proposal Scene", "Late Night Confession", 46, "1.2M"),
-        Clip("c2", "Boss Meets Intern", "Office Contract", 38, "843K"),
-        Clip("c3", "Rainy Chase", "Neon Alley Hearts", 52, "2.1M"),
-        Clip("c4", "First Order", "Second Chance Cafe", 29, "512K"),
+        Clip("c1", "The Proposal Scene", "Gumnaam Arabpati", 46, "1.2M"),
+        Clip("c2", "Boss Meets Intern", "Kismat Hack", 38, "843K"),
+        Clip("c3", "Rainy Chase", "₹3000 Crore Ka Hack", 52, "2.1M"),
+        Clip("c4", "First Order", "Mujhse Shaadi Karne Wala Kaun Tha?", 29, "512K"),
     )
 
     val downloads: List<DownloadItem> = listOf(
-        DownloadItem("dl1", "Office Contract - Ep 07", 0.62f, "182 MB"),
+        DownloadItem("dl1", "Gumnaam Arabpati - Ep 07", 0.62f, "182 MB"),
         DownloadItem("dl2", "Rainy Chase (4K)", 0.28f, "411 MB"),
     )
 
@@ -56,7 +62,7 @@ object DramaRepository {
         if (query.isBlank()) return emptyList()
         val lower = query.lowercase()
         return dramas.filter {
-            it.title.lowercase().contains(lower) || it.genre.lowercase().contains(lower)
+            it.title.lowercase().contains(lower) || it.description.lowercase().contains(lower)
         }
     }
 }

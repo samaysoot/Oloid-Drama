@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shortdrama.app.data.DramaRepository
 import com.shortdrama.app.ui.theme.BrandOnBackground
@@ -95,7 +96,7 @@ fun SearchScreen(
 
         if (query.isBlank()) {
             Text(
-                text = "Try “Romance”, “Thriller” or a drama title.",
+                text = "Try “Kismat Hack” or a drama title.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = BrandOnSurfaceVariant,
                 modifier = Modifier.padding(16.dp),
@@ -128,9 +129,11 @@ fun SearchScreen(
                             color = BrandOnBackground,
                         )
                         Text(
-                            text = drama.genre,
+                            text = drama.description,
                             style = MaterialTheme.typography.bodyMedium,
                             color = BrandOnSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(start = 10.dp),
                         )
                     }
