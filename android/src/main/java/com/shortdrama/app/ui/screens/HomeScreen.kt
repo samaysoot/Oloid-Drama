@@ -2,25 +2,37 @@ package com.shortdrama.app.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.shortdrama.app.R
 import com.shortdrama.app.data.HomeUiState
 import com.shortdrama.app.data.HomeViewModel
 import com.shortdrama.app.ui.components.DramaCard
 import com.shortdrama.app.ui.components.HomeTopBar
+import com.shortdrama.app.ui.components.MiniPlayerBar
 import com.shortdrama.app.ui.components.SkeletonDramaCard
+import com.shortdrama.app.ui.components.SketchUnderline
+import com.shortdrama.app.ui.theme.BrandOnBackground
 
 @Composable
 fun HomeScreen(
@@ -40,8 +52,30 @@ fun HomeScreen(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(2) }) {
+        item(span = { GridItemSpan(2) }) {
             HomeTopBar(onSearchClick = onSearchClick)
+        }
+        item(span = { GridItemSpan(2) }) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = "Trending now",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = BrandOnBackground,
+                    )
+                    Icon(
+                        painter = painterResource(R.drawable.ic_more),
+                        contentDescription = null,
+                        tint = BrandOnBackground,
+                        modifier = Modifier.padding(end = 4.dp),
+                    )
+                }
+                SketchUnderline()
+            }
         }
         when (val state = uiState) {
             is HomeUiState.Loading -> {
@@ -53,6 +87,12 @@ fun HomeScreen(
             is HomeUiState.Success -> {
                 items(state.dramas) { drama ->
                     DramaCard(drama = drama)
+                }
+                item(span = { GridItemSpan(2) }) {
+                    MiniPlayerBar(
+                        title = "Gumnaam Arabpati",
+                        subtitle = "Episode 3 • 4 min left",
+                    )
                 }
             }
         }
