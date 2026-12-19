@@ -10,16 +10,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.shortdrama.app.ui.components.DoodleIcon
-import com.shortdrama.app.ui.components.DoodleIconImage
+import com.shortdrama.app.R
 import com.shortdrama.app.ui.theme.BrandOnBackground
 import com.shortdrama.app.ui.theme.BrandOnSurfaceVariant
 import com.shortdrama.app.ui.theme.BrandPrimaryContainer
@@ -28,7 +28,7 @@ import com.shortdrama.app.ui.theme.BrandPrimaryContainer
 fun PlaceholderScreen(
     title: String,
     message: String,
-    icon: DoodleIcon,
+    iconRes: Int,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -47,7 +47,12 @@ fun PlaceholderScreen(
                 .background(BrandPrimaryContainer),
             contentAlignment = Alignment.Center,
         ) {
-            DoodleIconImage(icon = icon, tint = BrandOnBackground, size = 48.dp)
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = BrandOnBackground,
+                modifier = Modifier.size(48.dp),
+            )
         }
         Text(
             text = title,
@@ -71,7 +76,7 @@ fun ClipsScreen(modifier: Modifier = Modifier) {
     PlaceholderScreen(
         title = "Clips",
         message = "Short highlight reels will land here soon.",
-        icon = DoodleIcon.Clips,
+        iconRes = R.drawable.ic_clips,
         modifier = modifier,
     )
 }
@@ -81,7 +86,7 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
     PlaceholderScreen(
         title = "Downloads",
         message = "Offline episodes you save will show up here.",
-        icon = DoodleIcon.Downloads,
+        iconRes = R.drawable.ic_downloads,
         modifier = modifier,
     )
 }
@@ -91,7 +96,7 @@ fun YouScreen(modifier: Modifier = Modifier) {
     PlaceholderScreen(
         title = "You",
         message = "Your profile, watch history and settings are on the way.",
-        icon = DoodleIcon.You,
+        iconRes = R.drawable.ic_you,
         modifier = modifier,
     )
 }

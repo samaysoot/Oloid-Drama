@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,12 +32,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shortdrama.app.ui.components.DoodleIcon
-import com.shortdrama.app.ui.components.DoodleIconImage
+import com.shortdrama.app.R
 import com.shortdrama.app.ui.theme.BrandOnBackground
 import com.shortdrama.app.ui.theme.SearchSurfaceColor
 import com.shortdrama.app.ui.theme.SearchSurfaceTopColor
@@ -84,10 +86,11 @@ fun SearchScreen(
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    DoodleIconImage(
-                        icon = DoodleIcon.Back,
+                    Icon(
+                        painter = painterResource(R.drawable.ic_back),
+                        contentDescription = null,
                         tint = BrandOnBackground,
-                        size = 26.dp,
+                        modifier = Modifier.size(26.dp),
                     )
                 }
 
@@ -135,10 +138,11 @@ fun SearchScreen(
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    DoodleIconImage(
-                        icon = DoodleIcon.Mic,
+                    Icon(
+                        painter = painterResource(R.drawable.ic_mic),
+                        contentDescription = null,
                         tint = BrandOnBackground,
-                        size = 26.dp,
+                        modifier = Modifier.size(26.dp),
                     )
                 }
             }

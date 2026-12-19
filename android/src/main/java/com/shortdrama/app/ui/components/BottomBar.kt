@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,9 +20,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.shortdrama.app.R
 import com.shortdrama.app.ui.theme.BrandInactiveLabel
 import com.shortdrama.app.ui.theme.BrandOnBackground
 import com.shortdrama.app.ui.theme.BrandPrimary
@@ -30,12 +34,13 @@ import com.shortdrama.app.ui.theme.BrandPrimaryContainer
 enum class BottomTab(
     val route: String,
     val label: String,
-    val icon: DoodleIcon,
+    val iconRes: Int,
+    val iconRotation: Float,
 ) {
-    Home("home", "Home", DoodleIcon.Home),
-    Clips("clips", "Clips", DoodleIcon.Clips),
-    Downloads("downloads", "Downloads", DoodleIcon.Downloads),
-    You("you", "You", DoodleIcon.You),
+    Home("home", "Home", R.drawable.ic_home, -4f),
+    Clips("clips", "Clips", R.drawable.ic_clips, 3f),
+    Downloads("downloads", "Downloads", R.drawable.ic_downloads, -3f),
+    You("you", "You", R.drawable.ic_you, 4f),
 }
 
 @Composable
@@ -84,10 +89,13 @@ fun ShortDramaBottomBar(
                         .background(containerColor),
                     contentAlignment = Alignment.Center,
                 ) {
-                    DoodleIconImage(
-                        icon = tab.icon,
+                    Icon(
+                        painter = painterResource(tab.iconRes),
+                        contentDescription = null,
                         tint = contentColor,
-                        size = 24.dp,
+                        modifier = Modifier
+                            .size(28.dp)
+                            .rotate(tab.iconRotation),
                     )
                 }
                 Text(
