@@ -32,7 +32,6 @@ import com.shortdrama.app.ui.components.HomeTopBar
 import com.shortdrama.app.ui.components.MiniPlayerBar
 import com.shortdrama.app.ui.components.SkeletonDramaCard
 import com.shortdrama.app.ui.components.SketchUnderline
-import com.shortdrama.app.ui.theme.BrandOnBackground
 
 @Composable
 fun HomeScreen(
@@ -65,12 +64,12 @@ fun HomeScreen(
                     Text(
                         text = "Trending now",
                         style = MaterialTheme.typography.titleLarge,
-                        color = BrandOnBackground,
+                        color = MaterialTheme.colorScheme.onBackground,
                     )
                     Icon(
                         painter = painterResource(R.drawable.ic_more),
                         contentDescription = null,
-                        tint = BrandOnBackground,
+                        tint = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.padding(end = 4.dp),
                     )
                 }

@@ -21,9 +21,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.shortdrama.app.R
-import com.shortdrama.app.ui.theme.BrandOnBackground
-import com.shortdrama.app.ui.theme.BrandPrimary
-import com.shortdrama.app.ui.theme.BrandPrimaryContainer
 
 @Composable
 fun HomeTopBar(
@@ -49,7 +46,7 @@ fun HomeTopBar(
             Text(
                 text = "Vegu Short",
                 style = MaterialTheme.typography.titleLarge,
-                color = BrandPrimary,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 10.dp),
             )
         }
@@ -63,7 +60,7 @@ fun HomeTopBar(
             Icon(
                 painter = painterResource(R.drawable.ic_search),
                 contentDescription = null,
-                tint = BrandOnBackground,
+                tint = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.size(26.dp),
             )
         }

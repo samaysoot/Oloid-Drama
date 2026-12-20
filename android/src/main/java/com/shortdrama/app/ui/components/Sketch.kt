@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -15,6 +16,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.shortdrama.app.ui.theme.ExtraColorsProvider
 
 /**
  * Deterministic pseudo-random value in the range -1f..1f for a given seed.
@@ -34,12 +36,16 @@ private fun wobble(seed: Int, index: Int): Float {
  * The outline is stroked only (never filled) and the content itself is not clipped,
  * so children can overflow the sketched border freely.
  */
+@Composable
 fun Modifier.sketchOutline(
-    color: Color,
+    color: Color? = null,
     strokeWidth: Dp = 2.dp,
     cornerRadius: Dp = 16.dp,
     seed: Int = 7,
-): Modifier = this.drawBehind { drawSketchOutline(color, strokeWidth, cornerRadius, seed) }
+): Modifier {
+    val resolved = color ?: MaterialTheme.colorScheme.outline
+    return this.drawBehind { drawSketchOutline(resolved, strokeWidth, cornerRadius, seed) }
+}
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSketchOutline(
     color: Color,
@@ -112,10 +118,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSketchOutline(
  */
 @Composable
 fun SketchUnderline(
-    color: Color = Color(0xFFE53935),
+    color: Color? = null,
     modifier: Modifier = Modifier,
     strokeWidth: Dp = 3.dp,
 ) {
+    val resolved = color ?: ExtraColorsProvider.current.accentRed
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -145,7 +152,7 @@ fun SketchUnderline(
                 }
                 drawPath(
                     path = path,
-                    color = color,
+                    color = resolved,
                     style = Stroke(
                         width = strokeWidth.toPx(),
                         cap = StrokeCap.Round,

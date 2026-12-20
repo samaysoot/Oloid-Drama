@@ -26,10 +26,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.shortdrama.app.R
-import com.shortdrama.app.ui.theme.BrandInactiveLabel
-import com.shortdrama.app.ui.theme.BrandOnBackground
-import com.shortdrama.app.ui.theme.BrandPrimary
-import com.shortdrama.app.ui.theme.BrandPrimaryContainer
 
 enum class BottomTab(
     val route: String,
@@ -48,10 +44,15 @@ fun ShortDramaBottomBar(
     currentRoute: String?,
     onTabSelected: (BottomTab) -> Unit,
     modifier: Modifier = Modifier,
-    activeContainerColor: Color = BrandPrimaryContainer,
-    activeContentColor: Color = BrandPrimary,
-    activeLabelColor: Color = BrandPrimary,
+    activeContainerColor: Color? = null,
+    activeContentColor: Color? = null,
+    activeLabelColor: Color? = null,
 ) {
+    val resolvedActiveContainer = activeContainerColor ?: MaterialTheme.colorScheme.primaryContainer
+    val resolvedActiveContent = activeContentColor ?: MaterialTheme.colorScheme.primary
+    val resolvedActiveLabel = activeLabelColor ?: MaterialTheme.colorScheme.primary
+    val inactiveContent = MaterialTheme.colorScheme.onBackground
+    val inactiveLabel = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -63,15 +64,15 @@ fun ShortDramaBottomBar(
         BottomTab.entries.forEach { tab ->
             val selected = currentRoute == tab.route
             val containerColor by animateColorAsState(
-                targetValue = if (selected) activeContainerColor else Color.Transparent,
+                targetValue = if (selected) resolvedActiveContainer else Color.Transparent,
                 label = "tabContainer",
             )
             val contentColor by animateColorAsState(
-                targetValue = if (selected) activeContentColor else BrandOnBackground,
+                targetValue = if (selected) resolvedActiveContent else inactiveContent,
                 label = "tabContent",
             )
             val labelColor by animateColorAsState(
-                targetValue = if (selected) activeLabelColor else BrandInactiveLabel,
+                targetValue = if (selected) resolvedActiveLabel else inactiveLabel,
                 label = "tabLabel",
             )
             Column(

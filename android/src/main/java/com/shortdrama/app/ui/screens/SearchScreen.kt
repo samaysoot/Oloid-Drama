@@ -38,9 +38,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shortdrama.app.R
-import com.shortdrama.app.ui.theme.BrandOnBackground
-import com.shortdrama.app.ui.theme.SearchSurfaceColor
-import com.shortdrama.app.ui.theme.SearchSurfaceTopColor
+import com.shortdrama.app.ui.theme.ExtraColorsProvider
 
 private val SearchFieldFill = Color(0xFFFFFDF8)
 private val SearchFieldBorder = Color(0xFFA63D2F)
@@ -54,6 +52,7 @@ fun SearchScreen(
 ) {
     var query by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
+    val extraColors = ExtraColorsProvider.current
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -64,7 +63,7 @@ fun SearchScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(SearchSurfaceTopColor, SearchSurfaceColor),
+                    colors = listOf(extraColors.searchSurfaceTop, extraColors.searchSurface),
                 ),
             ),
     ) {
@@ -89,7 +88,7 @@ fun SearchScreen(
                     Icon(
                         painter = painterResource(R.drawable.ic_back),
                         contentDescription = null,
-                        tint = BrandOnBackground,
+                        tint = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.size(26.dp),
                     )
                 }
@@ -111,7 +110,7 @@ fun SearchScreen(
                             .fillMaxWidth()
                             .focusRequester(focusRequester),
                         textStyle = TextStyle(
-                            color = BrandOnBackground,
+                            color = MaterialTheme.colorScheme.onBackground,
                             fontSize = 16.sp,
                         ),
                         singleLine = true,
@@ -141,7 +140,7 @@ fun SearchScreen(
                     Icon(
                         painter = painterResource(R.drawable.ic_mic),
                         contentDescription = null,
-                        tint = BrandOnBackground,
+                        tint = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.size(26.dp),
                     )
                 }

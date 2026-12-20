@@ -20,13 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.shortdrama.app.R
+import com.shortdrama.app.ui.components.SketchUnderline
 import com.shortdrama.app.ui.components.sketchOutline
-import com.shortdrama.app.ui.theme.BrandOnBackground
-import com.shortdrama.app.ui.theme.BrandOnSurfaceVariant
-import com.shortdrama.app.ui.theme.BrandOutline
-import com.shortdrama.app.ui.theme.BrandPrimaryContainer
+import com.shortdrama.app.ui.theme.ExtraColorsProvider
 
 @Composable
 fun PlaceholderScreen(
@@ -48,26 +48,26 @@ fun PlaceholderScreen(
             modifier = Modifier
                 .size(96.dp)
                 .clip(RoundedCornerShape(20.dp))
-                .background(BrandPrimaryContainer),
+                .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
-                tint = BrandOnBackground,
+                tint = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.size(48.dp),
             )
         }
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
-            color = BrandOnBackground,
+            color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(top = 20.dp),
         )
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
-            color = BrandOnSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 8.dp),
@@ -86,63 +86,46 @@ fun ClipsScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun YouScreen(modifier: Modifier = Modifier) {
+fun YouScreen(
+    onWatchHistoryClick: () -> Unit,
+    onSettingsClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val extraColors = ExtraColorsProvider.current
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 24.dp),
+            .padding(horizontal = 16.dp)
+            .padding(top = 16.dp, bottom = 24.dp),
     ) {
         Text(
             text = "You",
-            style = MaterialTheme.typography.headlineMedium,
-            color = BrandOnBackground,
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
         )
+        SketchUnderline(modifier = Modifier.fillMaxWidth(0.35f))
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(top = 24.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(extraColors.cardFill)
+                .sketchOutline(strokeWidth = 2.dp, cornerRadius = 20.dp),
         ) {
             YouRow(
                 iconRes = R.drawable.ic_history,
-                label = "Watch history",
-                onClick = { },
-            )
-            YouRow(
-                iconRes = R.drawable.ic_clear_history,
-                label = "Clear history",
-                onClick = { },
-            )
-            YouRow(
-                iconRes = R.drawable.ic_moon,
-                label = "Night mode",
-                onClick = { },
+                label = "Watch History",
+                onClick = onWatchHistoryClick,
             )
             YouRow(
                 iconRes = R.drawable.ic_settings,
                 label = "Settings",
-                onClick = { },
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 28.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(BrandPrimaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_you),
-                contentDescription = null,
-                tint = BrandOnBackground,
-                modifier = Modifier
-                    .padding(24.dp)
-                    .size(56.dp),
+                onClick = onSettingsClick,
             )
         }
     }
@@ -154,33 +137,43 @@ private fun YouRow(
     label: String,
     onClick: () -> Unit,
 ) {
+    val extraColors = ExtraColorsProvider.current
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .sketchOutline(color = BrandOutline, strokeWidth = 1.8.dp, cornerRadius = 16.dp)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            painter = painterResource(iconRes),
-            contentDescription = null,
-            tint = BrandOnBackground,
-            modifier = Modifier.size(22.dp),
-        )
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(extraColors.iconBox),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.size(22.dp),
+            )
+        }
         Text(
             text = label,
-            style = MaterialTheme.typography.titleMedium,
-            color = BrandOnBackground,
-            modifier = Modifier.padding(start = 14.dp),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 14.dp),
         )
         Icon(
             painter = painterResource(R.drawable.ic_chevron),
             contentDescription = null,
-            tint = BrandOnSurfaceVariant,
-            modifier = Modifier
-                .padding(start = 8.dp)
-                .size(20.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
         )
     }
 }

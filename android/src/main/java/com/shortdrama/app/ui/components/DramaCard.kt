@@ -27,11 +27,6 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.shortdrama.app.R
 import com.shortdrama.app.data.Drama
-import com.shortdrama.app.ui.theme.BrandOnBackground
-import com.shortdrama.app.ui.theme.BrandOnSurfaceVariant
-import com.shortdrama.app.ui.theme.BrandOutline
-import com.shortdrama.app.ui.theme.BrandPrimary
-import com.shortdrama.app.ui.theme.BrandPrimaryContainer
 
 private val ThumbnailGradients = listOf(
     Brush.linearGradient(listOf(Color(0xFF8B4A2B), Color(0xFFE53935))),
@@ -51,7 +46,7 @@ fun DramaCard(
     Column(
         modifier = modifier
             .clickable(onClick = onClick)
-            .sketchOutline(color = BrandOutline, strokeWidth = 1.8.dp, cornerRadius = 18.dp)
+            .sketchOutline(strokeWidth = 1.8.dp, cornerRadius = 18.dp)
             .padding(6.dp),
     ) {
         Box(
@@ -79,7 +74,7 @@ fun DramaCard(
         Text(
             text = drama.title,
             style = MaterialTheme.typography.titleMedium,
-            color = BrandOnBackground,
+            color = MaterialTheme.colorScheme.onBackground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 8.dp),
@@ -87,7 +82,7 @@ fun DramaCard(
         Text(
             text = drama.description,
             style = MaterialTheme.typography.bodyMedium,
-            color = BrandOnSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 2.dp),
@@ -106,7 +101,7 @@ fun MiniPlayerBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .sketchOutline(color = BrandOutline, strokeWidth = 2.dp, cornerRadius = 18.dp)
+            .sketchOutline(strokeWidth = 2.dp, cornerRadius = 18.dp)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -114,13 +109,13 @@ fun MiniPlayerBar(
             modifier = Modifier
                 .size(38.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(BrandPrimaryContainer),
+                .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_miniplayer),
                 contentDescription = null,
-                tint = BrandPrimary,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp),
             )
         }
@@ -132,14 +127,14 @@ fun MiniPlayerBar(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = BrandOnBackground,
+                color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodyMedium,
-                color = BrandOnSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -147,7 +142,7 @@ fun MiniPlayerBar(
         Icon(
             painter = painterResource(R.drawable.ic_play_circle),
             contentDescription = null,
-            tint = BrandPrimary,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier
                 .size(26.dp)
                 .clickable(onClick = onPlayClick),
@@ -155,7 +150,7 @@ fun MiniPlayerBar(
         Icon(
             painter = painterResource(R.drawable.ic_more),
             contentDescription = null,
-            tint = BrandOnBackground,
+            tint = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier
                 .padding(start = 14.dp)
                 .size(20.dp)

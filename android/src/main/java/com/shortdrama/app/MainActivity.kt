@@ -11,23 +11,24 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.shortdrama.app.data.SettingsViewModel
 import com.shortdrama.app.ui.components.BottomTab
 import com.shortdrama.app.ui.components.ShortDramaBottomBar
 import com.shortdrama.app.ui.screens.ClipsScreen
 import com.shortdrama.app.ui.screens.DownloadsScreen
 import com.shortdrama.app.ui.screens.HomeScreen
 import com.shortdrama.app.ui.screens.SearchScreen
+import com.shortdrama.app.ui.screens.SettingsScreen
+import com.shortdrama.app.ui.screens.WatchHistoryScreen
 import com.shortdrama.app.ui.screens.YouScreen
-import com.shortdrama.app.ui.theme.BrandPrimary
-import com.shortdrama.app.ui.theme.BrandPrimaryContainer
-import com.shortdrama.app.ui.theme.SearchActiveLabel
-import com.shortdrama.app.ui.theme.SearchActivePill
-import com.shortdrama.app.ui.theme.SearchSurfaceColor
+import com.shortdrama.app.ui.theme.ExtraColorsProvider
 import com.shortdrama.app.ui.theme.ShortDramaTheme
 
 class MainActivity : ComponentActivity() {
@@ -35,25 +36,28 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            ShortDramaTheme {
-                ShortDramaApp()
+            val settingsViewModel: SettingsViewModel = viewModel()
+            val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+            ShortDramaTheme(darkTheme = settingsState.darkMode) {
+                ShortDramaApp(settingsViewModel = settingsViewModel)
             }
         }
     }
 }
 
 @Composable
-fun ShortDramaApp() {
+fun ShortDramaApp(settingsViewModel: SettingsViewModel) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val onSearchScreen = currentRoute == "search"
     val showBottomBar = onSearchScreen || currentRoute in BottomTab.entries.map { it.route }
     val activeTabRoute = if (onSearchScreen) BottomTab.Home.route else currentRoute
+    val extraColors = ExtraColorsProvider.current
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = if (onSearchScreen) SearchSurfaceColor else MaterialTheme.colorScheme.background,
+        containerColor = if (onSearchScreen) extraColors.searchSurface else MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showBottomBar) {
                 ShortDramaBottomBar(
@@ -67,9 +71,9 @@ fun ShortDramaApp() {
                             restoreState = true
                         }
                     },
-                    activeContainerColor = if (onSearchScreen) SearchActivePill else BrandPrimaryContainer,
-                    activeContentColor = if (onSearchScreen) SearchActiveLabel else BrandPrimary,
-                    activeLabelColor = if (onSearchScreen) SearchActiveLabel else BrandPrimary,
+                    activeContainerColor = if (onSearchScreen) extraColors.searchActivePill else MaterialTheme.colorScheme.primaryContainer,
+                    activeContentColor = if (onSearchScreen) extraColors.searchActiveLabel else MaterialTheme.colorScheme.primary,
+                    activeLabelColor = if (onSearchScreen) extraColors.searchActiveLabel else MaterialTheme.colorScheme.primary,
                 )
             }
         },
@@ -89,10 +93,22 @@ fun ShortDramaApp() {
                 DownloadsScreen()
             }
             composable("you") {
-                YouScreen()
+                YouScreen(
+                    onWatchHistoryClick = { navController.navigate("history") },
+                    onSettingsClick = { navController.navigate("settings") },
+                )
             }
             composable("search") {
                 SearchScreen(onBack = { navController.popBackStack() })
+            }
+            composable("history") {
+                WatchHistoryScreen(onBack = { navController.popBackStack() })
+            }
+            composable("settings") {
+                SettingsScreen(
+                    onBack = { navController.popBackStack() },
+                    settingsViewModel = settingsViewModel,
+                )
             }
         }
     }

@@ -33,10 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.shortdrama.app.R
 import com.shortdrama.app.ui.components.SketchUnderline
 import com.shortdrama.app.ui.components.sketchOutline
-import com.shortdrama.app.ui.theme.BrandLogoRed
-import com.shortdrama.app.ui.theme.BrandMutedBrown
-import com.shortdrama.app.ui.theme.BrandMutedIcon
-import com.shortdrama.app.ui.theme.BrandOnBackground
+import com.shortdrama.app.ui.theme.ExtraColorsProvider
 
 private enum class DownloadsTab(val label: String) {
     Downloads("Downloads"),
@@ -67,11 +64,11 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(16.dp))
-                        .background(if (selected) BrandLogoRed else Color.Transparent)
+                        .background(if (selected) ExtraColorsProvider.current.accentRed else Color.Transparent)
                         .then(
                             if (selected) {
                                 Modifier.sketchOutline(
-                                    color = BrandOnBackground,
+                                    color = MaterialTheme.colorScheme.onBackground,
                                     strokeWidth = 1.8.dp,
                                     cornerRadius = 16.dp,
                                 )
@@ -87,7 +84,7 @@ fun DownloadsScreen(modifier: Modifier = Modifier) {
                         text = tab.label,
                         fontSize = 15.sp,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (selected) Color.White else BrandMutedBrown,
+                        color = if (selected) Color.White else ExtraColorsProvider.current.mutedText,
                     )
                 }
             }
@@ -122,7 +119,7 @@ private fun TitleWithUnderline(text: String) {
             text = text,
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
-            color = BrandOnBackground,
+            color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.onSizeChanged { titleWidth = it.width },
         )
         SketchUnderline(
@@ -145,20 +142,20 @@ private fun EmptyState(
         Icon(
             painter = painterResource(R.drawable.ic_clapper),
             contentDescription = null,
-            tint = BrandMutedIcon,
+            tint = ExtraColorsProvider.current.mutedIcon,
             modifier = Modifier.size(56.dp),
         )
         Text(
             text = title,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = BrandOnBackground,
+            color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(top = 16.dp),
         )
         Text(
             text = message,
             fontSize = 16.sp,
-            color = BrandMutedBrown,
+            color = ExtraColorsProvider.current.mutedText,
             modifier = Modifier.padding(top = 8.dp),
         )
     }
