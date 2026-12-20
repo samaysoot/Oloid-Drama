@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -53,16 +57,31 @@ fun ShortDramaApp(settingsViewModel: SettingsViewModel) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val onSearchScreen = currentRoute == "search"
+    val onClipsScreen = currentRoute == "clips"
     val showBottomBar = onSearchScreen || currentRoute in BottomTab.entries.map { it.route }
     val activeTabRoute = if (onSearchScreen) BottomTab.Home.route else currentRoute
     val extraColors = ExtraColorsProvider.current
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = if (onSearchScreen) extraColors.searchSurface else MaterialTheme.colorScheme.background,
+        containerColor = when {
+            onSearchScreen -> extraColors.searchSurface
+            onClipsScreen -> Color.Transparent
+            else -> MaterialTheme.colorScheme.background
+        },
         bottomBar = {
             if (showBottomBar) {
                 ShortDramaBottomBar(
+                    modifier = if (onClipsScreen) {
+                        Modifier.background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color.Transparent, Color(0x99000000)),
+                            ),
+                        )
+                    } else {
+                        Modifier
+                    },
+                    overContent = onClipsScreen,
                     currentRoute = activeTabRoute,
                     onTabSelected = { tab ->
                         navController.navigate(tab.route) {
@@ -83,7 +102,10 @@ fun ShortDramaApp(settingsViewModel: SettingsViewModel) {
         NavHost(
             navController = navController,
             startDestination = "home",
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier.padding(
+                top = innerPadding.calculateTopPadding(),
+                bottom = if (onClipsScreen) 0.dp else innerPadding.calculateBottomPadding(),
+            ),
         ) {
             composable("home") {
                 HomeScreen(
@@ -92,7 +114,9 @@ fun ShortDramaApp(settingsViewModel: SettingsViewModel) {
                 )
             }
             composable("clips") {
-                ClipsScreen()
+                ClipsScreen(
+                    onDramaClick = { dramaId -> navController.navigate("drama/$dramaId") },
+                )
             }
             composable("downloads") {
                 DownloadsScreen()

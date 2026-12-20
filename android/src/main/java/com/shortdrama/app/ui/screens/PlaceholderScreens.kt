@@ -77,16 +77,6 @@ fun PlaceholderScreen(
 }
 
 @Composable
-fun ClipsScreen(modifier: Modifier = Modifier) {
-    PlaceholderScreen(
-        title = "Clips",
-        message = "Short highlight reels will land here soon.",
-        iconRes = R.drawable.ic_clapper,
-        modifier = modifier,
-    )
-}
-
-@Composable
 fun YouScreen(
     onWatchHistoryClick: () -> Unit,
     onSettingsClick: () -> Unit,

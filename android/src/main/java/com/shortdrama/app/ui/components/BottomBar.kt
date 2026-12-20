@@ -49,12 +49,13 @@ fun ShortDramaBottomBar(
     activeContainerColor: Color? = null,
     activeContentColor: Color? = null,
     activeLabelColor: Color? = null,
+    overContent: Boolean = false,
 ) {
     val resolvedActiveContainer = activeContainerColor ?: MaterialTheme.colorScheme.primaryContainer
     val resolvedActiveContent = activeContentColor ?: MaterialTheme.colorScheme.primary
     val resolvedActiveLabel = activeLabelColor ?: MaterialTheme.colorScheme.primary
-    val inactiveContent = MaterialTheme.colorScheme.onBackground
-    val inactiveLabel = MaterialTheme.colorScheme.onSurfaceVariant
+    val inactiveContent = if (overContent) Color.White else MaterialTheme.colorScheme.onBackground
+    val inactiveLabel = if (overContent) Color(0xFFD9D2CC) else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier = modifier
             .fillMaxWidth()

@@ -156,7 +156,6 @@ class MockDramaRepository : DramaRepository {
         Clip("c3", "3000-crore-ka-hack", "Rainy Chase", SampleVideos[2], 2100000),
         Clip("c4", "mujhse-shaadi-karne-wala-kaun-tha", "First Order", SampleVideos[3], 512000),
         Clip("c5", "aloo-ki-bewafai", "Sabzi mandi", SampleVideos[4], 760000),
-        Clip("c6", "baingan-ka-badla", "The Badla", SampleVideos[5], 980000),
     )
 
     private data class DramaSpec(
