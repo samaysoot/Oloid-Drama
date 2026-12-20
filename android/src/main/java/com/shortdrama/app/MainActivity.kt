@@ -22,8 +22,10 @@ import com.shortdrama.app.data.SettingsViewModel
 import com.shortdrama.app.ui.components.BottomTab
 import com.shortdrama.app.ui.components.ShortDramaBottomBar
 import com.shortdrama.app.ui.screens.ClipsScreen
+import com.shortdrama.app.ui.screens.DramaDetailScreen
 import com.shortdrama.app.ui.screens.DownloadsScreen
 import com.shortdrama.app.ui.screens.HomeScreen
+import com.shortdrama.app.ui.screens.PlayerScreen
 import com.shortdrama.app.ui.screens.SearchScreen
 import com.shortdrama.app.ui.screens.SettingsScreen
 import com.shortdrama.app.ui.screens.WatchHistoryScreen
@@ -84,7 +86,10 @@ fun ShortDramaApp(settingsViewModel: SettingsViewModel) {
             modifier = Modifier.padding(innerPadding),
         ) {
             composable("home") {
-                HomeScreen(onSearchClick = { navController.navigate("search") })
+                HomeScreen(
+                    onSearchClick = { navController.navigate("search") },
+                    onDramaClick = { drama -> navController.navigate("drama/${drama.id}") },
+                )
             }
             composable("clips") {
                 ClipsScreen()
@@ -99,7 +104,35 @@ fun ShortDramaApp(settingsViewModel: SettingsViewModel) {
                 )
             }
             composable("search") {
-                SearchScreen(onBack = { navController.popBackStack() })
+                SearchScreen(
+                    onBack = { navController.popBackStack() },
+                    onDramaClick = { drama -> navController.navigate("drama/${drama.id}") },
+                )
+            }
+            composable(
+                route = "drama/{dramaId}",
+            ) { entry ->
+                val dramaId = entry.arguments?.getString("dramaId").orEmpty()
+                DramaDetailScreen(
+                    dramaId = dramaId,
+                    onBack = { navController.popBackStack() },
+                    onPlayClick = { id, episode ->
+                        navController.navigate("player/$id/${episode.id}")
+                    },
+                    onDownloadAllClick = { },
+                    onEpisodeDownloadClick = { },
+                )
+            }
+            composable(
+                route = "player/{dramaId}/{episodeId}",
+            ) { entry ->
+                val dramaId = entry.arguments?.getString("dramaId").orEmpty()
+                val episodeId = entry.arguments?.getString("episodeId").orEmpty()
+                PlayerScreen(
+                    dramaId = dramaId,
+                    episodeId = episodeId,
+                    onBack = { navController.popBackStack() },
+                )
             }
             composable("history") {
                 WatchHistoryScreen(onBack = { navController.popBackStack() })

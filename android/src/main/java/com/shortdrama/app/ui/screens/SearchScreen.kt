@@ -20,6 +20,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,11 +37,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shortdrama.app.R
+import com.shortdrama.app.data.Drama
+import com.shortdrama.app.data.SearchUiState
+import com.shortdrama.app.data.SearchViewModel
+import com.shortdrama.app.ui.components.DramaCard
 import com.shortdrama.app.ui.theme.ExtraColorsProvider
 
 private val SearchFieldFill = Color(0xFFFFFDF8)
@@ -49,11 +59,18 @@ private val SearchCursor = Color(0xFFA63D2F)
 @Composable
 fun SearchScreen(
     onBack: () -> Unit,
+    onDramaClick: (Drama) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var query by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     val extraColors = ExtraColorsProvider.current
+    val viewModel: SearchViewModel = viewModel()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(query) {
+        viewModel.search(query)
+    }
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -146,6 +163,45 @@ fun SearchScreen(
                     )
                 }
             }
+
+            when (val state = uiState) {
+                is SearchUiState.Idle -> Unit
+                is SearchUiState.Loading -> SearchPlaceholderMessage(text = "Searching...")
+                is SearchUiState.Empty -> SearchPlaceholderMessage(text = "No dramas found")
+                is SearchUiState.Success -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 4.dp,
+                        bottom = 24.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(state.dramas) { drama ->
+                        DramaCard(
+                            drama = drama,
+                            onClick = { onDramaClick(drama) },
+                        )
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun SearchPlaceholderMessage(text: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = 40.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

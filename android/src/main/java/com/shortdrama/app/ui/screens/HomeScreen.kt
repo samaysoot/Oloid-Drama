@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.shortdrama.app.R
+import com.shortdrama.app.data.Drama
 import com.shortdrama.app.data.HomeUiState
 import com.shortdrama.app.data.HomeViewModel
 import com.shortdrama.app.ui.components.DramaCard
@@ -37,6 +38,7 @@ import com.shortdrama.app.ui.components.SketchUnderline
 @Composable
 fun HomeScreen(
     onSearchClick: () -> Unit,
+    onDramaClick: (Drama) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: HomeViewModel = viewModel()
@@ -86,7 +88,10 @@ fun HomeScreen(
 
             is HomeUiState.Success -> {
                 items(state.dramas) { drama ->
-                    DramaCard(drama = drama)
+                    DramaCard(
+                        drama = drama,
+                        onClick = { onDramaClick(drama) },
+                    )
                 }
                 item(span = { GridItemSpan(2) }) {
                     MiniPlayerBar(

@@ -24,5 +24,6 @@
     <string name="cd_close">Close</string>
     <string name="cd_fullscreen">Enter fullscreen</string>
     <string name="cd_fullscreen_exit">Exit fullscreen</string>
+    <string name="cd_download_episode">Download episode</string>
     <string name="cd_skip_next">Skip to next</string>
 </resources>
