@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +18,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,44 +38,44 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.shortdrama.app.R
+import com.shortdrama.app.data.HistoryEntry
+import com.shortdrama.app.data.HistoryGroup
+import com.shortdrama.app.data.WatchHistoryUiState
+import com.shortdrama.app.data.WatchHistoryViewModel
 import com.shortdrama.app.ui.components.SketchUnderline
 import com.shortdrama.app.ui.theme.ExtraColorsProvider
 
-private data class HistoryItem(
-    val title: String,
-    val duration: String,
-    val watchedPercent: Int,
-    val colors: List<Color>,
+private val HistoryGradients = listOf(
+    Brush.linearGradient(listOf(Color(0xFFB36A3A), Color(0xFFE2A05B))),
+    Brush.linearGradient(listOf(Color(0xFF3E6B5B), Color(0xFF7FA98C))),
+    Brush.linearGradient(listOf(Color(0xFF8B4A2B), Color(0xFFE53935))),
+    Brush.linearGradient(listOf(Color(0xFF2B1A12), Color(0xFF8B4A2B))),
+    Brush.linearGradient(listOf(Color(0xFFA63D2F), Color(0xFFF3DFD0))),
+    Brush.linearGradient(listOf(Color(0xFF6B4423), Color(0xFFC98B4B))),
 )
 
-private val HistoryItems = listOf(
-    HistoryItem(
-        title = "Aloo ki Bewafai",
-        duration = "12:40",
-        watchedPercent = 100,
-        colors = listOf(Color(0xFFB36A3A), Color(0xFFE2A05B)),
-    ),
-    HistoryItem(
-        title = "Baingan ka Badla",
-        duration = "08:15",
-        watchedPercent = 64,
-        colors = listOf(Color(0xFF3E6B5B), Color(0xFF7FA98C)),
-    ),
-)
+private fun historyGradient(id: String): Brush {
+    val index = id.hashCode().let { if (it == Int.MIN_VALUE) 0 else Math.abs(it) } % HistoryGradients.size
+    return HistoryGradients[index]
+}
 
 @Composable
 fun WatchHistoryScreen(
     onBack: () -> Unit,
+    onPlayClick: (dramaId: String, episodeId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val viewModel: WatchHistoryViewModel = viewModel()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val extraColors = ExtraColorsProvider.current
     var showClearDialog by rememberSaveable { mutableStateOf(false) }
-    var cleared by rememberSaveable { mutableStateOf(false) }
-    val items = if (cleared) emptyList() else HistoryItems
 
     Column(
         modifier = modifier
@@ -106,7 +109,7 @@ fun WatchHistoryScreen(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                textAlign = TextAlign.Center,
             )
             Box(
                 modifier = Modifier
@@ -124,59 +127,54 @@ fun WatchHistoryScreen(
             }
         }
 
-        if (items.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "No watch history yet",
-                    fontSize = 16.sp,
-                    color = extraColors.mutedText,
-                )
-            }
-            return@Column
-        }
-
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                bottom = 24.dp,
-            ),
-        ) {
-            item {
-                Column(modifier = Modifier.padding(top = 8.dp)) {
-                    Text(
-                        text = "Today",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                    SketchUnderline(modifier = Modifier.fillMaxWidth(0.25f))
-                }
-            }
-
-            items(items) { item ->
-                HistoryRow(item = item)
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f),
-                )
-            }
-
-            item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 24.dp),
-                    contentAlignment = Alignment.Center,
+        when (val state = uiState) {
+            is WatchHistoryUiState.Loading -> Unit
+            is WatchHistoryUiState.Empty -> EmptyHistoryState()
+            is WatchHistoryUiState.Success -> {
+                val grouped = state.entries.groupBy { it.group }
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        bottom = 24.dp,
+                    ),
                 ) {
-                    Text(
-                        text = "No more content",
-                        fontSize = 14.sp,
-                        color = extraColors.mutedText,
-                    )
+                    HistoryGroup.entries.forEach { group ->
+                        val groupEntries = grouped[group].orEmpty()
+                        if (groupEntries.isNotEmpty()) {
+                            item(key = "header-${group.name}") {
+                                HistoryHeader(title = group.title)
+                            }
+                            items(groupEntries, key = { it.progress.episodeId }) { entry ->
+                                HistoryRow(
+                                    entry = entry,
+                                    onPlayClick = {
+                                        onPlayClick(entry.progress.dramaId, entry.progress.episodeId)
+                                    },
+                                    onRemove = { viewModel.remove(entry.progress.episodeId) },
+                                )
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f),
+                                )
+                            }
+                        }
+                    }
+
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 24.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "No more content",
+                                fontSize = 14.sp,
+                                color = extraColors.mutedText,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -190,7 +188,7 @@ fun WatchHistoryScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        cleared = true
+                        viewModel.clearAll()
                         showClearDialog = false
                     },
                 ) {
@@ -207,8 +205,58 @@ fun WatchHistoryScreen(
 }
 
 @Composable
-private fun HistoryRow(item: HistoryItem) {
+private fun HistoryHeader(title: String) {
+    Column(modifier = Modifier.padding(top = 12.dp)) {
+        Text(
+            text = title,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        SketchUnderline(modifier = Modifier.fillMaxWidth(0.25f))
+    }
+}
+
+@Composable
+private fun EmptyHistoryState() {
     val extraColors = ExtraColorsProvider.current
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_clapper),
+            contentDescription = null,
+            tint = extraColors.mutedIcon,
+            modifier = Modifier.size(56.dp),
+        )
+        Text(
+            text = "Nothing watched yet",
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(top = 14.dp),
+        )
+        Text(
+            text = "Dramas you watch will show up here.",
+            fontSize = 14.sp,
+            color = extraColors.mutedText,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+}
+
+@Composable
+private fun HistoryRow(
+    entry: HistoryEntry,
+    onPlayClick: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val extraColors = ExtraColorsProvider.current
+    var menuOpen by rememberSaveable { mutableStateOf(false) }
 
     Row(
         modifier = Modifier
@@ -225,7 +273,7 @@ private fun HistoryRow(item: HistoryItem) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Brush.linearGradient(item.colors)),
+                    .background(historyGradient(entry.progress.episodeId)),
             )
             Box(
                 modifier = Modifier
@@ -236,7 +284,7 @@ private fun HistoryRow(item: HistoryItem) {
                     .padding(horizontal = 5.dp, vertical = 2.dp),
             ) {
                 Text(
-                    text = item.duration,
+                    text = entry.durationLabel,
                     fontSize = 10.sp,
                     color = Color.White,
                 )
@@ -246,12 +294,11 @@ private fun HistoryRow(item: HistoryItem) {
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
                     .height(3.dp)
-                    .background(extraColors.accentRed),
-                contentAlignment = Alignment.CenterStart,
+                    .background(Color(0x33FFFFFF)),
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(item.watchedPercent / 100f)
+                        .fillMaxWidth(entry.percentWatched / 100f)
                         .height(3.dp)
                         .background(extraColors.accentRed),
                 )
@@ -264,7 +311,7 @@ private fun HistoryRow(item: HistoryItem) {
                 .padding(start = 12.dp),
         ) {
             Text(
-                text = item.title,
+                text = entry.title,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -272,7 +319,15 @@ private fun HistoryRow(item: HistoryItem) {
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "${item.watchedPercent}% watched",
+                text = entry.episodeTitle,
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+            Text(
+                text = "${entry.percentWatched}% watched",
                 fontSize = 12.sp,
                 color = extraColors.mutedText,
                 modifier = Modifier.padding(top = 2.dp),
@@ -282,17 +337,35 @@ private fun HistoryRow(item: HistoryItem) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_more),
-                    contentDescription = stringResource(R.string.cd_more_options),
-                    tint = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.size(18.dp),
-                )
+                Box {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_more),
+                        contentDescription = stringResource(R.string.cd_more_options),
+                        tint = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier
+                            .size(18.dp)
+                            .clickable { menuOpen = true },
+                    )
+                    DropdownMenu(
+                        expanded = menuOpen,
+                        onDismissRequest = { menuOpen = false },
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(text = "Remove from history") },
+                            onClick = {
+                                menuOpen = false
+                                onRemove()
+                            },
+                        )
+                    }
+                }
                 Icon(
                     painter = painterResource(R.drawable.ic_play_circle),
                     contentDescription = stringResource(R.string.cd_play),
                     tint = extraColors.accentRed,
-                    modifier = Modifier.size(36.dp),
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clickable { onPlayClick() },
                 )
             }
         }

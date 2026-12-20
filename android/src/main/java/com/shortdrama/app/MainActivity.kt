@@ -135,7 +135,12 @@ fun ShortDramaApp(settingsViewModel: SettingsViewModel) {
                 )
             }
             composable("history") {
-                WatchHistoryScreen(onBack = { navController.popBackStack() })
+                WatchHistoryScreen(
+                    onBack = { navController.popBackStack() },
+                    onPlayClick = { dramaId, episodeId ->
+                        navController.navigate("player/$dramaId/$episodeId")
+                    },
+                )
             }
             composable("settings") {
                 SettingsScreen(
