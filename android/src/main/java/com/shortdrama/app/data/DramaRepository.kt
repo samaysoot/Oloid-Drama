@@ -8,6 +8,7 @@ data class Episode(
     val videoUrl: String,
     val durationSec: Int,
     val thumbnailUrl: String? = null,
+    val youtubeVideoId: String? = null,
 )
 
 data class Drama(
@@ -25,6 +26,7 @@ data class Clip(
     val title: String,
     val videoUrl: String,
     val likeCount: Int,
+    val youtubeVideoId: String? = null,
 )
 
 data class DownloadItem(

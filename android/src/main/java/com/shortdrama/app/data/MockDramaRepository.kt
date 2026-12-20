@@ -4,6 +4,16 @@ import kotlinx.coroutines.delay
 
 private const val VIDEO_BASE = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample"
 
+// Real YouTube videos used by the FilterTube-style stream resolver.
+private val YouTubeSamples = listOf(
+    "aqz-KE-bpKQ",
+    "jNQXAC9IVRw",
+    "9bZkp7q19f0",
+    "kJQP7kiw5Fk",
+    "dQw4w9WgXcQ",
+    "L_jWHffIx5E",
+)
+
 private val SampleVideos = listOf(
     "$VIDEO_BASE/BigBuckBunny.mp4",
     "$VIDEO_BASE/ElephantsDream.mp4",
@@ -137,6 +147,7 @@ class MockDramaRepository : DramaRepository {
                     title = episodeTitle,
                     videoUrl = SampleVideos[(index + episodeIndex) % SampleVideos.size],
                     durationSec = 180 + ((index * 37 + episodeIndex * 53) % 420),
+                    youtubeVideoId = YouTubeSamples[(index + episodeIndex) % YouTubeSamples.size],
                 )
             }
             Drama(
@@ -151,11 +162,11 @@ class MockDramaRepository : DramaRepository {
     }
 
     private fun buildClips(): List<Clip> = listOf(
-        Clip("c1", "gumnaam-arabpati", "The Proposal Scene", SampleVideos[0], 1200000),
-        Clip("c2", "kismat-hack", "Boss Meets Intern", SampleVideos[1], 843000),
-        Clip("c3", "3000-crore-ka-hack", "Rainy Chase", SampleVideos[2], 2100000),
-        Clip("c4", "mujhse-shaadi-karne-wala-kaun-tha", "First Order", SampleVideos[3], 512000),
-        Clip("c5", "aloo-ki-bewafai", "Sabzi mandi", SampleVideos[4], 760000),
+        Clip("c1", "gumnaam-arabpati", "The Proposal Scene", SampleVideos[0], 1200000, YouTubeSamples[0]),
+        Clip("c2", "kismat-hack", "Boss Meets Intern", SampleVideos[1], 843000, YouTubeSamples[1]),
+        Clip("c3", "3000-crore-ka-hack", "Rainy Chase", SampleVideos[2], 2100000, YouTubeSamples[2]),
+        Clip("c4", "mujhse-shaadi-karne-wala-kaun-tha", "First Order", SampleVideos[3], 512000, YouTubeSamples[3]),
+        Clip("c5", "aloo-ki-bewafai", "Sabzi mandi", SampleVideos[4], 760000, YouTubeSamples[4]),
     )
 
     private data class DramaSpec(

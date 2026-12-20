@@ -51,13 +51,13 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.shortdrama.app.R
 import com.shortdrama.app.data.Clip
 import com.shortdrama.app.data.DramaRepositoryProvider
+import com.shortdrama.app.data.stream.StreamLoader
 import com.shortdrama.app.ui.theme.ExtraColorsProvider
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -145,28 +145,31 @@ fun ClipsScreen(
         clips = DramaRepositoryProvider.instance.getClips()
     }
 
-    // Keep only the visible page and the next one loaded.
+    // Keep only the visible page and the next one loaded, resolving streams
+    // through the FilterTube-style resolver with the MP4 URL as fallback.
     LaunchedEffect(pagerState.currentPage, clips.size) {
         val current = pagerState.currentPage
         pool.keepOnly(setOf(current, current + 1))
-        val visible = pool.ensure(current)
-        visible?.let { player ->
-            if (clips.getOrNull(current) != null && player.mediaItemCount == 0) {
-                player.setMediaItem(MediaItem.fromUri(clips[current].videoUrl))
-                player.prepare()
-            }
-            if (pagerState.currentPage == current) {
-                player.playWhenReady = true
+        val visibleClip = clips.getOrNull(current)
+        if (visibleClip != null) {
+            val stream = StreamLoader.resolveClip(visibleClip)
+            if (stream != null) {
+                pool.ensure(current)?.let { player ->
+                    StreamLoader.prepare(player, context, stream)
+                    if (pagerState.currentPage == current) player.playWhenReady = true
+                }
             }
         }
         // Preload the next clip.
-        pool.ensure(current + 1)?.let { next ->
-            val nextClip = clips.getOrNull(current + 1)
-            if (nextClip != null && next.mediaItemCount == 0) {
-                next.setMediaItem(MediaItem.fromUri(nextClip.videoUrl))
-                next.prepare()
+        val nextClip = clips.getOrNull(current + 1)
+        if (nextClip != null) {
+            val nextStream = StreamLoader.resolveClip(nextClip)
+            if (nextStream != null) {
+                pool.ensure(current + 1)?.let { next ->
+                    StreamLoader.prepare(next, context, nextStream)
+                    next.playWhenReady = false
+                }
             }
-            next.playWhenReady = false
         }
         // Everything else stays paused.
         pool.pauseOthers(current)

@@ -26,6 +26,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -49,7 +50,6 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
@@ -59,6 +59,8 @@ import com.shortdrama.app.data.Drama
 import com.shortdrama.app.data.DramaRepositoryProvider
 import com.shortdrama.app.data.Episode
 import com.shortdrama.app.data.WatchHistoryProvider
+import com.shortdrama.app.data.stream.StreamLoader
+import com.shortdrama.app.data.stream.YouTubeStreamResolver
 import com.shortdrama.app.ui.components.PlayerControls
 import com.shortdrama.app.ui.components.sketchOutline
 import com.shortdrama.app.ui.theme.ExtraColorsProvider
@@ -104,9 +106,17 @@ fun PlayerScreen(
     val currentEpisode = episodes.firstOrNull { it.id == currentEpisodeId } ?: episodes.firstOrNull()
     val currentIndex = episodes.indexOfFirst { it.id == currentEpisode?.id }
 
-    LaunchedEffect(currentEpisode?.id) {
+    // Resolve the stream (YouTube via the FilterTube-style resolver, MP4 fallback).
+    var stream by remember { mutableStateOf<YouTubeStreamResolver.Stream?>(null) }
+    var resolving by remember { mutableStateOf(false) }
+
+    var retryKey by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(currentEpisode?.id, retryKey) {
         val episode = currentEpisode ?: return@LaunchedEffect
         playbackError = null
+        resolving = true
+        stream = null
         val saved = historyRepository.progressFor(episode.id)
         val resumeAt = if (saved != null && saved.durationMs > 0L) {
             val ratio = saved.positionMs.toDouble() / saved.durationMs
@@ -114,11 +124,18 @@ fun PlayerScreen(
         } else {
             0L
         }
-        player.setMediaItem(MediaItem.fromUri(episode.videoUrl))
-        player.prepare()
+        val resolved = StreamLoader.resolveEpisode(context, episode)
+        resolving = false
+        if (resolved == null) {
+            playbackError = "No playable stream for this episode."
+            return@LaunchedEffect
+        }
+        stream = resolved
+        StreamLoader.prepare(player, context, resolved)
         player.seekTo(resumeAt)
         player.playWhenReady = true
     }
+
 
     DisposableEffect(player) {
         val listener = object : Player.Listener {
@@ -279,8 +296,22 @@ fun PlayerScreen(
                 modifier = Modifier.fillMaxSize(),
             )
 
+            if (resolving) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0x66000000)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = "Loading stream...", color = Color.White, fontSize = 14.sp)
+                }
+            }
+
             if (playbackError != null) {
-                PlaybackErrorState(onRetry = { playbackError = null })
+                PlaybackErrorState(onRetry = {
+                    playbackError = null
+                    retryKey += 1
+                })
             }
 
             if (controlsVisible) {
