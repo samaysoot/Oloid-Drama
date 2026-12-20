@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -119,11 +120,13 @@ fun YouScreen(
         ) {
             YouRow(
                 iconRes = R.drawable.ic_history,
+                contentDescription = stringResource(R.string.cd_watch_history),
                 label = "Watch History",
                 onClick = onWatchHistoryClick,
             )
             YouRow(
                 iconRes = R.drawable.ic_settings,
+                contentDescription = stringResource(R.string.cd_settings),
                 label = "Settings",
                 onClick = onSettingsClick,
             )
@@ -134,6 +137,7 @@ fun YouScreen(
 @Composable
 private fun YouRow(
     iconRes: Int,
+    contentDescription: String,
     label: String,
     onClick: () -> Unit,
 ) {
@@ -155,7 +159,7 @@ private fun YouRow(
         ) {
             Icon(
                 painter = painterResource(iconRes),
-                contentDescription = null,
+                contentDescription = contentDescription,
                 tint = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.size(22.dp),
             )

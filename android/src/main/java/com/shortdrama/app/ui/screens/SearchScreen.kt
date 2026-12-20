@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -87,7 +88,7 @@ fun SearchScreen(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_back),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.cd_back),
                         tint = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.size(26.dp),
                     )
@@ -139,7 +140,7 @@ fun SearchScreen(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_mic),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.cd_voice_search),
                         tint = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.size(26.dp),
                     )

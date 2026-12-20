@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.shortdrama.app.R
@@ -32,11 +33,12 @@ enum class BottomTab(
     val label: String,
     val iconRes: Int,
     val iconRotation: Float,
+    val contentDescriptionRes: Int,
 ) {
-    Home("home", "Home", R.drawable.ic_home, -4f),
-    Clips("clips", "Clips", R.drawable.ic_clips, 3f),
-    Downloads("downloads", "Downloads", R.drawable.ic_downloads, -3f),
-    You("you", "You", R.drawable.ic_you, 4f),
+    Home("home", "Home", R.drawable.ic_home, -4f, R.string.cd_tab_home),
+    Clips("clips", "Clips", R.drawable.ic_clips, 3f, R.string.cd_tab_clips),
+    Downloads("downloads", "Downloads", R.drawable.ic_downloads, -3f, R.string.cd_tab_downloads),
+    You("you", "You", R.drawable.ic_you, 4f, R.string.cd_tab_you),
 }
 
 @Composable
@@ -92,7 +94,7 @@ fun ShortDramaBottomBar(
                 ) {
                     Icon(
                         painter = painterResource(tab.iconRes),
-                        contentDescription = null,
+                        contentDescription = stringResource(tab.contentDescriptionRes),
                         tint = contentColor,
                         modifier = Modifier
                             .size(28.dp)

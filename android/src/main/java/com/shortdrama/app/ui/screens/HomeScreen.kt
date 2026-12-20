@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.shortdrama.app.R
@@ -68,7 +69,7 @@ fun HomeScreen(
                     )
                     Icon(
                         painter = painterResource(R.drawable.ic_more),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.cd_more_options),
                         tint = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.padding(end = 4.dp),
                     )

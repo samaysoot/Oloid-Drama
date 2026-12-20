@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -94,7 +95,7 @@ fun WatchHistoryScreen(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_back),
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.cd_back),
                     tint = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.size(26.dp),
                 )
@@ -116,7 +117,7 @@ fun WatchHistoryScreen(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_clear_history),
-                    contentDescription = "Clear history",
+                    contentDescription = stringResource(R.string.cd_clear_history),
                     tint = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.size(26.dp),
                 )
@@ -283,13 +284,13 @@ private fun HistoryRow(item: HistoryItem) {
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_more),
-                    contentDescription = "More options",
+                    contentDescription = stringResource(R.string.cd_more_options),
                     tint = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.size(18.dp),
                 )
                 Icon(
                     painter = painterResource(R.drawable.ic_play_circle),
-                    contentDescription = "Play",
+                    contentDescription = stringResource(R.string.cd_play),
                     tint = extraColors.accentRed,
                     modifier = Modifier.size(36.dp),
                 )

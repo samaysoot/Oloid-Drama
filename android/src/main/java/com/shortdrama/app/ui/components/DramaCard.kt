@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -114,7 +115,7 @@ fun MiniPlayerBar(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_miniplayer),
-                contentDescription = null,
+                contentDescription = stringResource(R.string.cd_mini_player),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp),
             )
@@ -141,7 +142,7 @@ fun MiniPlayerBar(
         }
         Icon(
             painter = painterResource(R.drawable.ic_play_circle),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.cd_play),
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier
                 .size(26.dp)
@@ -149,7 +150,7 @@ fun MiniPlayerBar(
         )
         Icon(
             painter = painterResource(R.drawable.ic_more),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.cd_more_options),
             tint = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier
                 .padding(start = 14.dp)
