@@ -94,9 +94,13 @@ fun HomeScreen(
                     )
                 }
                 item(span = { GridItemSpan(2) }) {
+                    val drama = state.dramas.firstOrNull()
+                    val episode = drama?.episodes?.firstOrNull()
                     MiniPlayerBar(
-                        title = "Gumnaam Arabpati",
-                        subtitle = "Episode 3 • 4 min left",
+                        title = drama?.title ?: "Vegu Short",
+                        subtitle = episode?.let { "Episode ${it.number} • ${it.title}" }
+                            ?: "Abhi start karein",
+                        onPlayClick = { drama?.let { onDramaClick(it) } },
                     )
                 }
             }

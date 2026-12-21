@@ -122,6 +122,11 @@ private fun DramaDetailContent(
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f),
         ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(heroGradient(drama.id)),
+            )
             AsyncImage(
                 model = drama.thumbnailUrl,
                 contentDescription = drama.title,
@@ -131,7 +136,11 @@ private fun DramaDetailContent(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(heroGradient(drama.id)),
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color(0x33000000), Color(0xCC000000)),
+                        ),
+                    ),
             )
             Box(
                 modifier = Modifier
@@ -288,21 +297,34 @@ private fun EpisodeRow(
             .clickable { onPlayClick() },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .width(112.dp)
-                .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(12.dp))
-                .background(heroGradient(episode.dramaId)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_play_circle),
-                contentDescription = stringResource(R.string.cd_play),
-                tint = Color.White,
-                modifier = Modifier.size(26.dp),
-            )
-        }
+            Box(
+                modifier = Modifier
+                    .width(112.dp)
+                    .aspectRatio(16f / 9f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(heroGradient(episode.dramaId)),
+                contentAlignment = Alignment.Center,
+            ) {
+                AsyncImage(
+                    model = episode.thumbnailUrl,
+                    contentDescription = episode.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0x40000000)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_play_circle),
+                        contentDescription = stringResource(R.string.cd_play),
+                        tint = Color.White,
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
+            }
         Column(
             modifier = Modifier
                 .weight(1f)

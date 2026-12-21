@@ -37,40 +37,62 @@ class YouTubeStreamResolver {
 
     suspend fun resolve(videoId: String): Result = withContext(Dispatchers.IO) {
         if (!VIDEO_ID_REGEX.matches(videoId)) return@withContext Result.Failure("invalid_video_id")
-        try {
-            val visitorData = fetchVisitorData()
-            val player = fetchPlayer(videoId, visitorData)
-                ?: return@withContext Result.Failure("source_response_invalid")
-            val status = player.optJSONObject("playabilityStatus")?.optString("status")
-            if (status != "OK") return@withContext Result.Failure("playability_not_ok")
+        var lastFailure = "source_adapter_failed"
+        repeat(ATTEMPTS) { attempt ->
+            try {
+                val visitorData = fetchVisitorData()
+                val player = fetchPlayer(videoId, visitorData)
+                    ?: return@withContext Result.Failure("source_response_invalid")
+                val status = player.optJSONObject("playabilityStatus")?.optString("status")
+                if (status != "OK") {
+                    lastFailure = "playability_not_ok"
+                    return@repeat
+                }
 
-            val details = player.optJSONObject("videoDetails")
-            if (details?.optBoolean("isLive") == true ||
-                details?.optBoolean("isLiveContent") == true ||
-                details?.optBoolean("isPostLiveDvr") == true
-            ) {
-                return@withContext Result.Failure("live_unsupported")
+                val details = player.optJSONObject("videoDetails")
+                if (details?.optBoolean("isLive") == true ||
+                    details?.optBoolean("isLiveContent") == true ||
+                    details?.optBoolean("isPostLiveDvr") == true
+                ) {
+                    return@withContext Result.Failure("live_unsupported")
+                }
+                if (player.has("drmParams")) return@withContext Result.Failure("drm_unsupported")
+
+                val streaming = player.optJSONObject("streamingData")
+                    ?: run {
+                        lastFailure = "source_unavailable"
+                        return@repeat
+                    }
+
+                // 1. Progressive MP4 (video + audio in one file).
+                val progressive = streaming.optJSONArray("formats").bestProgressive()
+                if (progressive != null) {
+                    return@withContext Result.Success(Stream(progressive))
+                }
+
+                // 2. Adaptive: best AVC MP4 video + best mp4a audio.
+                val adaptive = streaming.optJSONArray("adaptiveFormats")
+                    ?: run {
+                        lastFailure = "adaptive_source_unavailable"
+                        return@repeat
+                    }
+                val video = adaptive.bestAdaptiveVideo()
+                    ?: run {
+                        lastFailure = "adaptive_source_unavailable"
+                        return@repeat
+                    }
+                val audio = adaptive.bestAdaptiveAudio()
+                    ?: run {
+                        lastFailure = "adaptive_source_unavailable"
+                        return@repeat
+                    }
+                return@withContext Result.Success(Stream(videoUrl = video, audioUrl = audio))
+            } catch (e: Exception) {
+                lastFailure = "source_adapter_failed"
+                if (attempt < ATTEMPTS - 1) Thread.sleep(400L)
             }
-            if (player.has("drmParams")) return@withContext Result.Failure("drm_unsupported")
-
-            val streaming = player.optJSONObject("streamingData")
-                ?: return@withContext Result.Failure("source_unavailable")
-
-            // 1. Progressive MP4 (video + audio in one file).
-            val progressive = streaming.optJSONArray("formats").bestProgressive()
-            if (progressive != null) {
-                return@withContext Result.Success(Stream(progressive))
-            }
-
-            // 2. Adaptive: best AVC MP4 video + best mp4a audio.
-            val adaptive = streaming.optJSONArray("adaptiveFormats")
-                ?: return@withContext Result.Failure("adaptive_source_unavailable")
-            val video = adaptive.bestAdaptiveVideo() ?: return@withContext Result.Failure("adaptive_source_unavailable")
-            val audio = adaptive.bestAdaptiveAudio() ?: return@withContext Result.Failure("adaptive_source_unavailable")
-            Result.Success(Stream(videoUrl = video, audioUrl = audio))
-        } catch (e: Exception) {
-            Result.Failure("source_adapter_failed")
         }
+        Result.Failure(lastFailure)
     }
 
     private fun fetchVisitorData(): String? {
@@ -223,7 +245,8 @@ class YouTubeStreamResolver {
         private const val BASE = "https://www.youtube.com"
         private const val MAX_HEIGHT = 1080
         private const val MAX_RESPONSE_CHARS = 4 * 1024 * 1024
-        private const val USER_AGENT =
+        private const val ATTEMPTS = 2
+        const val USER_AGENT =
             "com.google.visionos.youtube/1.04(RealityDevice17,1; U; CPU visionOS 26_6_0 like Mac OS X)"
 
         private val VIDEO_ID_REGEX = Regex("^[A-Za-z0-9_-]{11}$")

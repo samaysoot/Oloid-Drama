@@ -73,12 +73,12 @@ private val SearchPlaceholder = Color(0xFF8A7A70)
 private val SearchCursor = Color(0xFFA63D2F)
 
 private val PopularSearches = listOf(
-    "Aloo",
-    "Pyaaz",
-    "Tamatar",
-    "Romance",
+    "Badla",
+    "Billionaire",
+    "Pyaar",
     "Comedy",
-    "Thriller",
+    "Mystery",
+    "Romance",
 )
 
 @Composable

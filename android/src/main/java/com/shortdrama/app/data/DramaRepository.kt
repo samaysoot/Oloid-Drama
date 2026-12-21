@@ -26,6 +26,8 @@ data class Clip(
     val title: String,
     val videoUrl: String,
     val likeCount: Int,
+    val durationSec: Int = 0,
+    val thumbnailUrl: String? = null,
     val youtubeVideoId: String? = null,
 )
 
@@ -51,5 +53,5 @@ interface DramaRepository {
  * the screens: assign a new implementation to [instance] at startup.
  */
 object DramaRepositoryProvider {
-    var instance: DramaRepository = MockDramaRepository()
+    var instance: DramaRepository = YouTubeDramaRepository()
 }

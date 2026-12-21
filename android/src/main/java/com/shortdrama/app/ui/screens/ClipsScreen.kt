@@ -10,18 +10,15 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,6 +27,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -60,64 +58,9 @@ import com.shortdrama.app.data.DramaRepositoryProvider
 import com.shortdrama.app.data.stream.StreamLoader
 import com.shortdrama.app.ui.theme.ExtraColorsProvider
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 
 private const val FLASH_DURATION_MS = 600L
 private const val HEART_POP_DURATION_MS = 900L
-
-/**
- * A tiny pool of ExoPlayers: one for the visible page and one preloading the
- * next one. Everything else is released.
- */
-private class PlayerPool {
-    private val players = mutableMapOf<Int, ExoPlayer>()
-    private val context = MutableStateFlow<android.content.Context?>(null)
-
-    fun setContext(value: android.content.Context) {
-        context.value = value
-    }
-
-    fun playerFor(index: Int): ExoPlayer? = players[index]
-
-    fun ensure(index: Int): ExoPlayer? {
-        val ctx = context.value ?: return null
-        return players.getOrPut(index) {
-            ExoPlayer.Builder(ctx).build().apply {
-                repeatMode = Player.REPEAT_MODE_ALL
-                volume = if (isMuted) 0f else 1f
-            }
-        }
-    }
-
-    var isMuted: Boolean = false
-        set(value) {
-            field = value
-            players.values.forEach { it.volume = if (value) 0f else 1f }
-        }
-
-    fun pauseOthers(current: Int) {
-        players.forEach { (index, player) ->
-            if (index != current) player.playWhenReady = false
-        }
-    }
-
-    fun pauseAll() {
-        players.values.forEach { it.pause() }
-    }
-
-    fun keepOnly(indices: Set<Int>) {
-        val toRelease = players.keys.filter { it !in indices }
-        toRelease.forEach { index ->
-            players.remove(index)?.release()
-        }
-    }
-
-    fun releaseAll() {
-        players.values.forEach { it.release() }
-        players.clear()
-    }
-}
 
 @Composable
 fun ClipsScreen(
@@ -133,60 +76,18 @@ fun ClipsScreen(
     var flashIconRes by remember { mutableStateOf<Int?>(null) }
     var heartPopClipId by remember { mutableStateOf<String?>(null) }
 
-    val pool = remember { PlayerPool() }
+    // Players are kept in a snapshot map so the pager can attach them to the
+    // PlayerView as soon as the page is composed.
+    val players = remember { mutableStateMapOf<Int, ExoPlayer>() }
     val pagerState = rememberPagerState(pageCount = { clips.size })
-
-    DisposableEffect(context) {
-        pool.setContext(context)
-        onDispose { pool.releaseAll() }
-    }
 
     LaunchedEffect(Unit) {
         clips = DramaRepositoryProvider.instance.getClips()
     }
 
-    // Keep only the visible page and the next one loaded, resolving streams
-    // through the FilterTube-style resolver with the MP4 URL as fallback.
-    LaunchedEffect(pagerState.currentPage, clips.size) {
-        val current = pagerState.currentPage
-        pool.keepOnly(setOf(current, current + 1))
-        val visibleClip = clips.getOrNull(current)
-        if (visibleClip != null) {
-            val stream = StreamLoader.resolveClip(visibleClip)
-            if (stream != null) {
-                pool.ensure(current)?.let { player ->
-                    StreamLoader.prepare(player, context, stream)
-                    if (pagerState.currentPage == current) player.playWhenReady = true
-                }
-            }
-        }
-        // Preload the next clip.
-        val nextClip = clips.getOrNull(current + 1)
-        if (nextClip != null) {
-            val nextStream = StreamLoader.resolveClip(nextClip)
-            if (nextStream != null) {
-                pool.ensure(current + 1)?.let { next ->
-                    StreamLoader.prepare(next, context, nextStream)
-                    next.playWhenReady = false
-                }
-            }
-        }
-        // Everything else stays paused.
-        pool.pauseOthers(current)
-    }
-
-    // Pause everything when the app goes to the background.
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) {
-                pool.pauseAll()
-            } else if (event == Lifecycle.Event.ON_START) {
-                pool.isMuted = isMuted
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    // Apply the global mute state to every live player.
+    LaunchedEffect(isMuted) {
+        players.values.forEach { player -> player.volume = if (isMuted) 0f else 1f }
     }
 
     // Clear the centre flash icon shortly after it appears.
@@ -195,6 +96,18 @@ fun ClipsScreen(
             delay(FLASH_DURATION_MS)
             flashIconRes = null
         }
+    }
+
+    // Pause everything when the app goes to the background.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                players.values.forEach { it.pause() }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -218,15 +131,53 @@ fun ClipsScreen(
                 beyondViewportPageCount = 1,
             ) { page ->
                 val clip = clips[page]
+                val player = remember(page) {
+                    ExoPlayer.Builder(context).build().apply {
+                        repeatMode = Player.REPEAT_MODE_ALL
+                        volume = if (isMuted) 0f else 1f
+                    }
+                }
+                var isLoading by remember(clip.id) { mutableStateOf(true) }
+                var hasError by remember(clip.id) { mutableStateOf(false) }
+                var retryKey by remember(clip.id) { mutableStateOf(0) }
+
+                DisposableEffect(page, player) {
+                    players[page] = player
+                    onDispose {
+                        players.remove(page)
+                        player.release()
+                    }
+                }
+
+                // Resolve the YouTube stream (with the MP4 fallback) and attach it.
+                LaunchedEffect(clip.id, retryKey) {
+                    isLoading = true
+                    hasError = false
+                    val stream = StreamLoader.resolveClip(clip)
+                    if (stream == null) {
+                        hasError = true
+                        isLoading = false
+                    } else {
+                        StreamLoader.prepare(player, context, stream)
+                        isLoading = false
+                    }
+                }
+
+                // Only the visible page plays; the preloaded next one stays paused.
+                LaunchedEffect(pagerState.currentPage, player) {
+                    player.playWhenReady = page == pagerState.currentPage
+                }
+
                 ClipPage(
                     clip = clip,
-                    player = pool.ensure(page),
+                    player = player,
+                    isLoading = isLoading,
+                    hasError = hasError,
                     isLiked = clip.id in likedClips,
                     isMuted = isMuted,
                     flashIconRes = flashIconRes,
                     showHeartPop = heartPopClipId == clip.id,
                     onTap = {
-                        val player = pool.playerFor(page) ?: return@ClipPage
                         if (player.isPlaying) {
                             player.pause()
                             flashIconRes = R.drawable.ic_pause
@@ -248,8 +199,8 @@ fun ClipsScreen(
                     },
                     onToggleMute = {
                         isMuted = !isMuted
-                        pool.isMuted = isMuted
                     },
+                    onRetry = { retryKey++ },
                     onWatchFullDrama = { onDramaClick(clip.dramaId) },
                 )
             }
@@ -257,7 +208,7 @@ fun ClipsScreen(
 
         // Thin red progress line along the very bottom of the feed.
         ClipProgressLine(
-            player = pool.playerFor(pagerState.currentPage),
+            player = players[pagerState.currentPage],
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
@@ -270,6 +221,8 @@ fun ClipsScreen(
 private fun ClipPage(
     clip: Clip,
     player: ExoPlayer?,
+    isLoading: Boolean,
+    hasError: Boolean,
     isLiked: Boolean,
     isMuted: Boolean,
     flashIconRes: Int?,
@@ -278,6 +231,7 @@ private fun ClipPage(
     onDoubleTap: () -> Unit,
     onToggleLike: () -> Unit,
     onToggleMute: () -> Unit,
+    onRetry: () -> Unit,
     onWatchFullDrama: () -> Unit,
 ) {
     val extraColors = ExtraColorsProvider.current
@@ -320,6 +274,48 @@ private fun ClipPage(
             update = { view -> view.player = player },
             modifier = Modifier.fillMaxSize(),
         )
+
+        if (isLoading) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator(color = Color.White)
+            }
+        }
+
+        if (hasError) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0x99000000)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = "Video load nahi hua",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                    )
+                    Box(
+                        modifier = Modifier
+                            .padding(top = 14.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color(0x33FFFFFF))
+                            .clickable { onRetry() }
+                            .padding(horizontal = 18.dp, vertical = 8.dp),
+                    ) {
+                        Text(
+                            text = "Retry",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.White,
+                        )
+                    }
+                }
+            }
+        }
 
         // Right side actions.
         Column(

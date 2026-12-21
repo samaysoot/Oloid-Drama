@@ -17,7 +17,22 @@ import com.shortdrama.app.data.Episode
 object StreamLoader {
 
     private val resolver = YouTubeStreamResolver()
-    private val cache = mutableMapOf<String, YouTubeStreamResolver.Stream>()
+    private val cache = mutableMapOf<String, CachedStream>()
+
+    private data class CachedStream(val stream: YouTubeStreamResolver.Stream, val cachedAtMs: Long)
+
+    private fun cached(videoId: String): YouTubeStreamResolver.Stream? {
+        val entry = cache[videoId] ?: return null
+        if (System.currentTimeMillis() - entry.cachedAtMs > CACHE_TTL_MS) {
+            cache.remove(videoId)
+            return null
+        }
+        return entry.stream
+    }
+
+    private fun store(videoId: String, stream: YouTubeStreamResolver.Stream) {
+        cache[videoId] = CachedStream(stream, System.currentTimeMillis())
+    }
 
     /**
      * Resolves the playable source for an episode. Returns null when nothing
@@ -26,10 +41,10 @@ object StreamLoader {
     suspend fun resolveEpisode(context: Context, episode: Episode): YouTubeStreamResolver.Stream? {
         val videoId = episode.youtubeVideoId
         if (videoId != null) {
-            cache[videoId]?.let { return it }
+            cached(videoId)?.let { return it }
             when (val result = resolver.resolve(videoId)) {
                 is YouTubeStreamResolver.Result.Success -> {
-                    cache[videoId] = result.stream
+                    store(videoId, result.stream)
                     return result.stream
                 }
 
@@ -43,10 +58,10 @@ object StreamLoader {
     suspend fun resolveClip(clip: Clip): YouTubeStreamResolver.Stream? {
         val videoId = clip.youtubeVideoId
         if (videoId != null) {
-            cache[videoId]?.let { return it }
+            cached(videoId)?.let { return it }
             when (val result = resolver.resolve(videoId)) {
                 is YouTubeStreamResolver.Result.Success -> {
-                    cache[videoId] = result.stream
+                    store(videoId, result.stream)
                     return result.stream
                 }
 
@@ -66,7 +81,10 @@ object StreamLoader {
         context: Context,
         stream: YouTubeStreamResolver.Stream,
     ): androidx.media3.exoplayer.source.MediaSource {
-        val factory = ProgressiveMediaSource.Factory(DefaultHttpDataSource.Factory())
+        val factory = ProgressiveMediaSource.Factory(
+            DefaultHttpDataSource.Factory()
+                .setUserAgent(YouTubeStreamResolver.USER_AGENT),
+        )
         val videoSource = factory.createMediaSource(MediaItem.fromUri(stream.videoUrl))
         val audioUrl = stream.audioUrl ?: return videoSource
         val audioSource = factory.createMediaSource(MediaItem.fromUri(audioUrl))
@@ -77,4 +95,6 @@ object StreamLoader {
         player.setMediaSource(buildMediaSource(context, stream))
         player.prepare()
     }
+
+    private const val CACHE_TTL_MS = 5L * 60L * 60L * 1000L
 }
